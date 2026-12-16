@@ -1,0 +1,19 @@
+name: Test
+on:
+  pull_request:
+    branches: [main]
+
+# Runs the PR's own code, so it must never be able to approve anything.
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: The README isn't empty
+        run: test -s README.md

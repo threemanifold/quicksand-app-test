@@ -1,0 +1,57 @@
+name: Auto-approve
+
+# Gives a PR its one required approval, unless it adds a JSON file. Then it
+# does nothing, and a person has to approve.
+#
+# To require a person for every PR: Actions > Auto-approve > Disable workflow.
+#
+# pull_request_target runs the version of this file on main, so a PR can't
+# change how it is judged. Never check out or run the PR's code in here.
+on:
+  pull_request_target:
+    branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review]
+
+permissions:
+  pull-requests: write
+
+concurrency:
+  group: auto-approve-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  auto-approve:
+    # Not for drafts, or for PRs from forks.
+    if: >-
+      !github.event.pull_request.draft &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      PR: repos/${{ github.repository }}/pulls/${{ github.event.pull_request.number }}
+      SHA: ${{ github.event.pull_request.head.sha }}
+    steps:
+      - name: Approve unless the PR adds a JSON file
+        run: |
+          set -euo pipefail
+          # One line per changed file: is it a new .json (renames included)?
+          files="$(gh api --paginate "$PR/files?per_page=100" --jq '.[]
+            | (.status != "modified" and .status != "removed" and .status != "changed")
+              and (.filename | ascii_downcase | endswith(".json"))')"
+          seen="$(grep -c . <<< "$files" || true)"
+          read -r head changed < <(gh api "$PR" --jq '"\(.head.sha) \(.changed_files)"')
+
+          # In doubt, leave it to a person.
+          if [[ "$head" != "$SHA" ]]; then
+            echo "A newer commit was pushed; its own run decides."; exit 0
+          fi
+          if [[ "$seen" == 0 || "$seen" != "$changed" ]]; then
+            echo "Couldn't see every changed file ($seen of $changed): a person has to approve."; exit 0
+          fi
+          if grep -qx true <<< "$files"; then
+            echo "This PR adds a JSON file: a person has to approve."; exit 0
+          fi
+          gh api --silent -X POST "$PR/reviews" -f event=APPROVE -f commit_id="$SHA" \
+            -f body="Approved automatically: this PR adds no JSON file."
+          echo "Approved."
