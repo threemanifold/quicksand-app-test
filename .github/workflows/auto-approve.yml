@@ -1,7 +1,7 @@
 name: Auto-approve
 
-# Gives a PR its one required approval, unless it adds a JSON file. Then it
-# does nothing, and a person has to approve.
+# Gives a PR its one required approval if it changes nothing but Markdown files.
+# Anything else is left to a person: only what is listed here goes without one.
 #
 # To require a person for every PR: Actions > Auto-approve > Disable workflow.
 #
@@ -32,13 +32,14 @@ jobs:
       PR: repos/${{ github.repository }}/pulls/${{ github.event.pull_request.number }}
       SHA: ${{ github.event.pull_request.head.sha }}
     steps:
-      - name: Approve unless the PR adds a JSON file
+      - name: Approve if the PR changes only Markdown files
         run: |
           set -euo pipefail
-          # One line per changed file: is it a new .json (renames included)?
+          # One line per changed file: is it Markdown? A renamed file must have
+          # been Markdown before, too.
           files="$(gh api --paginate "$PR/files?per_page=100" --jq '.[]
-            | (.status != "modified" and .status != "removed" and .status != "changed")
-              and (.filename | ascii_downcase | endswith(".json"))')"
+            | [.filename, .previous_filename // .filename]
+            | all(ascii_downcase | endswith(".md"))')"
           seen="$(grep -c . <<< "$files" || true)"
           read -r head changed < <(gh api "$PR" --jq '"\(.head.sha) \(.changed_files)"')
 
@@ -49,9 +50,9 @@ jobs:
           if [[ "$seen" == 0 || "$seen" != "$changed" ]]; then
             echo "Couldn't see every changed file ($seen of $changed): a person has to approve."; exit 0
           fi
-          if grep -qx true <<< "$files"; then
-            echo "This PR adds a JSON file: a person has to approve."; exit 0
+          if grep -qvx true <<< "$files"; then
+            echo "This PR changes more than Markdown files: a person has to approve."; exit 0
           fi
           gh api --silent -X POST "$PR/reviews" -f event=APPROVE -f commit_id="$SHA" \
-            -f body="Approved automatically: this PR adds no JSON file."
+            -f body="Approved automatically: this PR changes only Markdown files."
           echo "Approved."

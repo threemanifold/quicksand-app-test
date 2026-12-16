@@ -4,3 +4,8 @@
 
 # Decides whether a PR passes, and runs in the version the PR brings.
 /scripts/lint.sh @threemanifold
+
+# Markdown, but it tells agents what to do.
+CLAUDE.md @threemanifold
+AGENTS.md @threemanifold
+.claude/ @threemanifold
