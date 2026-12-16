@@ -11,3 +11,4 @@ This line tests how an agent PR looks.
 This line tests what the agent identity can and cannot do.
 
 This line was added for the README PR.
+This line deliberately ends with two trailing spaces.  
