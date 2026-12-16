@@ -7,3 +7,5 @@ approval lets one merge into `main`.
 This line was added by the agent identity.
 
 This line tests how an agent PR looks.
+
+This line came through the Quicksand client.
