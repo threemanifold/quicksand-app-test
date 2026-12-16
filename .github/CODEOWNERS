@@ -1,1 +1,3 @@
-* @threemanifold
+# Always needs a person, whatever the auto-approve workflow says: these files
+# are the rules themselves.
+/.github/ @threemanifold
