@@ -20,3 +20,9 @@ This line was added alongside hello.sh.
 Why do programmers prefer dark mode?
 
 Because light attracts bugs. 🐛
+
+## An even funnier joke
+
+A SQL query walks into a bar, strolls up to two tables and asks:
+
+"Mind if I join you?"
