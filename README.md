@@ -14,3 +14,9 @@ This line was added for the README PR.
 This line deliberately ends with two trailing spaces.
 This line was added by the first README PR.
 This line was added alongside hello.sh.
+
+## A joke
+
+Why do programmers prefer dark mode?
+
+Because light attracts bugs. 🐛
