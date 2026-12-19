@@ -26,3 +26,9 @@ Because light attracts bugs. 🐛
 A SQL query walks into a bar, strolls up to two tables and asks:
 
 "Mind if I join you?"
+
+## The darkest joke
+
+A programmer's last words, whispered as the deploy went out on a Friday evening:
+
+"Relax — it works on my machine." 💀
